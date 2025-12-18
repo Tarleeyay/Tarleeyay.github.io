@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>birthday.exe — Zen</title>
+  <style>
+    :root{
+      --bg:#0b0f14; --panel:#0f1620; --text:#d6e2f0; --muted:#7b8da3;
+      --green:#5CFF8D; --red:#ff5c7a; --yellow:#ffd36b; --blue:#67b7ff;
+      --border:rgba(255,255,255,.08);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; background:radial-gradient(1000px 600px at 20% 10%, #122033 0, var(--bg) 55%) fixed;
+      color:var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      min-height:100vh; display:flex; align-items:center; justify-content:center; padding:18px;
+    }
+    .shell{
+      width:min(980px, 100%); border:1px solid var(--border); background:rgba(15,22,32,.85);
+      border-radius:18px; overflow:hidden; box-shadow: 0 18px 60px rgba(0,0,0,.45);
+    }
+    .topbar{
+      display:flex; gap:10px; align-items:center; padding:12px 14px; border-bottom:1px solid var(--border);
+      background:rgba(255,255,255,.03);
+    }
+    .dot{width:10px;height:10px;border-radius:999px}
+    .dot.r{background:#ff5f56}.dot.y{background:#ffbd2e}.dot.g{background:#27c93f}
+    .title{margin-left:6px; color:var(--muted); font-size:13px}
+    .content{padding:18px}
+    .card{
+      border:1px solid var(--border); border-radius:16px; background:rgba(0,0,0,.25);
+      padding:16px; margin-bottom:14px;
+    }
+    h1,h2{margin:0 0 10px 0; font-weight:800; letter-spacing:.2px}
+    h1{font-size:22px}
+    h2{font-size:16px; color:var(--muted)}
+    .row{display:flex; flex-wrap:wrap; gap:12px}
+    .btn{
+      appearance:none; border:1px solid var(--border); background:rgba(255,255,255,.04);
+      color:var(--text); padding:10px 12px; border-radius:12px; cursor:pointer;
+      font-weight:700; transition:.15s transform, .15s background, .15s border;
+    }
+    .btn:hover{transform:translateY(-1px); background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.14)}
+    .btn.primary{background:rgba(92,255,141,.12); border-color:rgba(92,255,141,.35)}
+    .btn.danger{background:rgba(255,92,122,.10); border-color:rgba(255,92,122,.30)}
+    .pill{
+      display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px;
+      border:1px solid var(--border); color:var(--muted); font-size:12px;
+    }
+    .pill b{color:var(--text)}
+    .hidden{display:none !important}
+
+    /* Terminal */
+    .terminal{
+      height:340px; overflow:auto; padding:14px; border-radius:14px;
+      background:linear-gradient(180deg, rgba(0,0,0,.42), rgba(0,0,0,.28));
+      border:1px solid var(--border);
+      line-height:1.45;
+      font-size:13.5px;
+    }
+    .line{white-space:pre-wrap}
+    .prompt{color:var(--green)}
+    .cmd{color:var(--text)}
+    .out{color:var(--muted)}
+    .warn{color:var(--yellow)}
+    .err{color:var(--red)}
+    .cursor{display:inline-block; width:10px; animation:blink .9s steps(2,end) infinite; color:var(--text)}
+    @keyframes blink{50%{opacity:0}}
+    .kbd{border:1px solid var(--border); border-bottom-color:rgba(255,255,255,.18); padding:2px 6px; border-radius:8px; font-size:12px; color:var(--muted)}
+
+    /* Game */
+    canvas{
+      width:100%; max-width:980px; height:280px; border-radius:14px;
+      border:1px solid var(--border); background:rgba(0,0,0,.25);
+      display:block;
+    }
+    .gamebar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-top:10px}
+    .stat{color:var(--muted); font-size:12px}
+    .stat b{color:var(--text)}
+    .toast{
+      border:1px dashed rgba(255,255,255,.18);
+      padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.03);
+      color:var(--muted); font-size:13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+      <div class="title">birthday.exe — target: Zen (age: 15)</div>
+    </div>
+
+    <div class="content">
+
+      <!-- LANDING -->
+      <section id="landing" class="card">
+        <div class="row" style="align-items:center;justify-content:space-between">
+          <div>
+            <h1>🎂 Birthday Protocol Detected</h1>
+            <div class="pill">Target: <b>Zen</b> • Build: <b>v15.0</b> • Mode: <b>HAA</b> 😄</div>
+          </div>
+          <div class="pill">Tip: press <b>Ctrl + Shift + B</b> for “secret”</div>
+        </div>
+
+        <div style="margin-top:12px; color:var(--muted)">
+          This page is scientifically proven to increase happiness by <b>+404%</b> (source: trust me bro).
+        </div>
+
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" id="runBtn">▶ RUN birthday.exe</button>
+          <button class="btn" id="copyLinkBtn">🔗 Copy link (for QR)</button>
+          <button class="btn danger" id="panicBtn">😱 Panic Button</button>
+        </div>
+
+        <div id="landingToast" class="toast hidden" style="margin-top:12px"></div>
+      </section>
+
+      <!-- TERMINAL -->
+      <section id="terminalSection" class="card hidden">
+        <h2>Terminal Output</h2>
+        <div class="terminal" id="terminal">
+          <div class="line"><span class="prompt">zen@birthday</span>:<span class="cmd">~</span>$ <span class="cursor">█</span></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="toGameBtn" disabled>🎮 Continue to Mini-Game</button>
+          <button class="btn" id="skipBtn">⏭ Skip (if Zen is impatient)</button>
+        </div>
+        <div style="margin-top:10px; color:var(--muted); font-size:12px">
+          Controls later: <span class="kbd">Space</span> jump • <span class="kbd">R</span> restart • <span class="kbd">P</span> pause
+        </div>
+      </section>
+
+      <!-- GAME -->
+      <section id="gameSection" class="card hidden">
+        <h2>Mini-Game: “SAVE THE BIRTHDAY”</h2>
+        <canvas id="game" width="980" height="280"></canvas>
+
+        <div class="gamebar">
+          <div class="stat">Score: <b id="score">0</b> • Lives: <b id="lives">3</b> • Level: <b id="level">15</b></div>
+          <div class="row">
+            <button class="btn primary" id="startGameBtn">▶ Start</button>
+            <button class="btn" id="pauseGameBtn">⏸ Pause</button>
+            <button class="btn" id="restartGameBtn">🔁 Restart</button>
+          </div>
+        </div>
+
+        <div id="gameToast" class="toast hidden" style="margin-top:12px"></div>
+      </section>
+
+      <!-- FINAL -->
+      <section id="finalSection" class="card hidden">
+        <h1>🎉 Mission Complete, Zen!</h1>
+        <div style="color:var(--muted); margin-top:6px; line-height:1.6">
+          You successfully survived another year without being deleted by <b>Final Exam</b> or <b>Deadline</b>.
+          <br/>May your code compile on the first try, and your bugs be small enough to ignore.
+        </div>
+
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" id="complimentBtn">✨ Generate Compliment</button>
+          <button class="btn" id="shareBtn">📤 Share message</button>
+          <button class="btn" id="replayBtn">🎮 Replay</button>
+        </div>
+
+        <div id="complimentBox" class="toast hidden" style="margin-top:12px"></div>
+
+        <div style="margin-top:12px; color:var(--muted); font-size:12px">
+          Status: <b style="color:var(--green)">ALIVE ✅</b> • Build: v15.0 • Patch notes: “more cake, fewer problems”
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+<script>
+/* ---------------- Utilities ---------------- */
+const $ = (id) => document.getElementById(id);
+const show = (el) => el.classList.remove('hidden');
+const hide = (el) => el.classList.add('hidden');
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+function toast(el, msg){
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(el._t);
+  el._t = setTimeout(()=> el.classList.add('hidden'), 2600);
+}
+
+/* ---------------- Landing actions ---------------- */
+$('copyLinkBtn').addEventListener('click', async () => {
+  const link = location.href;
+  try{
+    await navigator.clipboard.writeText(link);
+    toast($('landingToast'), "Copied! Paste this into a QR generator 😄");
+  }catch(e){
+    toast($('landingToast'), "Copy failed 😅 Just copy from address bar.");
+  }
+});
+
+$('panicBtn').addEventListener('click', () => {
+  toast($('landingToast'), "PANIC MODE: breathe in… breathe out… now eat cake 🍰");
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'b') {
+    alert("SECRET MODE ✅\nZen, you’re officially the main character today 😎🎂");
+  }
+});
+
+/* ---------------- Terminal typing ---------------- */
+const terminal = $('terminal');
+function termLine(type, text){
+  const div = document.createElement('div');
+  div.className = 'line ' + (type || '');
+  div.textContent = text;
+  terminal.appendChild(div);
+  terminal.scrollTop = terminal.scrollHeight;
+}
+async function typeCommand(cmd, outLines=[], opts={}){
+  const speed = opts.speed ?? 16;
+  const prompt = `zen@birthday:~$ `;
+  let buf = prompt;
+  const div = document.createElement('div');
+  div.className = 'line';
+  terminal.appendChild(div);
+
+  for (const ch of cmd){
+    buf += ch;
+    div.textContent = buf + " █";
+    terminal.scrollTop = terminal.scrollHeight;
+    await sleep(speed + Math.random()*12);
+  }
+  div.textContent = buf;
+  await sleep(220);
+
+  for (const line of outLines){
+    termLine(line.kind || 'out', line.text);
+    await sleep(line.delay ?? 180);
+  }
+}
+
+let terminalDone = false;
+
+async function runTerminal(){
+  terminal.innerHTML = "";
+  termLine('', "Booting birthday.exe ...");
+  await sleep(300);
+
+  await typeCommand("whoami", [
+    { kind:'out', text:"best_friend" }
+  ]);
+
+  await typeCommand("date", [
+    { kind:'warn', text:"🎉 Birthday Detected: Zen v15.0 🎉" }
+  ]);
+
+  await typeCommand("sudo apt install happiness", [
+    { kind:'out', text:"Reading package lists... Done" },
+    { kind:'out', text:"Building dependency tree... Done" },
+    { kind:'out', text:"The following NEW packages will be installed:" },
+    { kind:'out', text:"  cake friends memories confidence" },
+    { kind:'out', text:"0 upgraded, 4 newly installed, 0 to remove." },
+    { kind:'out', text:"Setting up cake... ✔" },
+    { kind:'out', text:"Setting up friends... ✔" },
+    { kind:'out', text:"Setting up memories... ✔" },
+    { kind:'out', text:"Setting up confidence... ✔" },
+    { kind:'warn', text:"Warning: happiness level is now dangerously high 😄" }
+  ], { speed: 10 });
+
+  await typeCommand("./birthday.exe", [
+    { kind:'out', text:"Launching mini-game module..." },
+    { kind:'out', text:"Objective: dodge Deadlines, collect Gifts." },
+    { kind:'out', text:"If you lose… just blame lag." },
+    { kind:'out', text:"" },
+    { kind:'warn', text:"Press CONTINUE to begin 🎮" }
+  ], { speed: 12 });
+
+  terminalDone = true;
+  $('toGameBtn').disabled = false;
+}
+
+$('runBtn').addEventListener('click', async () => {
+  hide($('landing'));
+  show($('terminalSection'));
+  terminalDone = false;
+  $('toGameBtn').disabled = true;
+  runTerminal();
+});
+
+$('skipBtn').addEventListener('click', () => {
+  terminalDone = true;
+  $('toGameBtn').disabled = false;
+  toast($('landingToast'), "Skipped terminal (Zen’s attention span = 15 FPS) 😂");
+});
+
+$('toGameBtn').addEventListener('click', () => {
+  hide($('terminalSection'));
+  show($('gameSection'));
+  toast($('gameToast'), "Tip: Space to jump. Don’t touch the Deadline 😭");
+});
+
+/* ---------------- Mini Game (Canvas) ---------------- */
+const cvs = $('game');
+const ctx = cvs.getContext('2d');
+
+let running=false, paused=false, over=false;
+let score=0, lives=3, level=15;
+let t=0, spawn=0;
+
+const player = { x:90, y:210, w:28, h:28, vy:0, onGround:true };
+const groundY = 238;
+
+const obstacles = []; // deadlines/exams
+const pickups = [];   // gifts/coffee/hearts
+
+function resetGame(){
+  running=false; paused=false; over=false;
+  score=0; lives=3; level=15;
+  t=0; spawn=0;
+  player.y=210; player.vy=0; player.onGround=true;
+  obstacles.length=0;
+  pickups.length=0;
+  updateHUD();
+  draw();
+}
+function updateHUD(){
+  $('score').textContent = score;
+  $('lives').textContent = lives;
+  $('level').textContent = level;
+}
+function rand(a,b){return a + Math.random()*(b-a);}
+function rects(a,b){
+  return a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
+}
+
+function spawnObstacle(){
+  const kind = Math.random() < 0.55 ? "DEADLINE" : "EXAM";
+  const w = kind==="DEADLINE" ? 44 : 36;
+  const h = kind==="DEADLINE" ? 26 : 34;
+  obstacles.push({
+    x: cvs.width + 10,
+    y: groundY - h,
+    w, h,
+    kind,
+    speed: 4.8 + Math.min(4, score/140)
+  });
+}
+function spawnPickup(){
+  const kind = Math.random() < 0.5 ? "GIFT" : (Math.random() < 0.6 ? "COFFEE" : "HEART");
+  pickups.push({
+    x: cvs.width + 10,
+    y: groundY - 70 - rand(0,40),
+    w: 22, h: 22,
+    kind,
+    speed: 4.2 + Math.min(3, score/170)
+  });
+}
+
+function draw(){
+  // background
+  ctx.clearRect(0,0,cvs.width,cvs.height);
+
+  // stars
+  for(let i=0;i<28;i++){
+    const sx = (i*41 + (t*0.6)) % cvs.width;
+    const sy = 26 + (i*19 % 80);
+    ctx.globalAlpha = 0.35;
+    ctx.fillRect(cvs.width - sx, sy, 2, 2);
+  }
+  ctx.globalAlpha = 1;
+
+  // ground
+  ctx.fillStyle = "rgba(255,255,255,.08)";
+  ctx.fillRect(0, groundY, cvs.width, 2);
+
+  // player (cake)
+  ctx.fillStyle = "rgba(92,255,141,.95)";
+  ctx.fillRect(player.x, player.y, player.w, player.h);
+  ctx.fillStyle = "rgba(0,0,0,.35)";
+  ctx.fillRect(player.x+6, player.y+7, 4, 4); // eyes
+  ctx.fillRect(player.x+18, player.y+7, 4, 4);
+
+  // obstacles
+  for(const o of obstacles){
+    ctx.fillStyle = o.kind==="DEADLINE" ? "rgba(255,92,122,.9)" : "rgba(255,211,107,.9)";
+    ctx.fillRect(o.x, o.y, o.w, o.h);
+    ctx.fillStyle = "rgba(0,0,0,.35)";
+    ctx.fillText(o.kind, o.x+4, o.y-6);
+  }
+
+  // pickups
+  for(const p of pickups){
+    ctx.fillStyle = p.kind==="GIFT" ? "rgba(103,183,255,.95)" : (p.kind==="COFFEE" ? "rgba(255,211,107,.95)" : "rgba(255,92,122,.85)");
+    ctx.fillRect(p.x, p.y, p.w, p.h);
+    ctx.fillStyle = "rgba(0,0,0,.35)";
+    ctx.fillText(p.kind==="COFFEE" ? "☕" : (p.kind==="HEART" ? "♥" : "🎁"), p.x+5, p.y+16);
+  }
+
+  // overlay
+  if(!running){
+    ctx.fillStyle="rgba(0,0,0,.35)";
+    ctx.fillRect(0,0,cvs.width,cvs.height);
+    ctx.fillStyle="rgba(255,255,255,.9)";
+    ctx.font="20px ui-monospace, monospace";
+    ctx.fillText("SAVE THE BIRTHDAY — Zen v15", 26, 64);
+    ctx.font="14px ui-monospace, monospace";
+    ctx.fillStyle="rgba(214,226,240,.75)";
+    ctx.fillText("Press Start • Space to jump • Dodge DEADLINE/EXAM • Collect 🎁/☕/♥", 26, 90);
+    ctx.fillText("Pro tip: If you lose, blame your Wi-Fi 😄", 26, 114);
+  }
+
+  if(paused){
+    ctx.fillStyle="rgba(0,0,0,.45)";
+    ctx.fillRect(0,0,cvs.width,cvs.height);
+    ctx.fillStyle="rgba(255,255,255,.92)";
+    ctx.font="22px ui-monospace, monospace";
+    ctx.fillText("PAUSED", 26, 66);
+  }
+
+  if(over){
+    ctx.fillStyle="rgba(0,0,0,.55)";
+    ctx.fillRect(0,0,cvs.width,cvs.height);
+    ctx.fillStyle="rgba(255,255,255,.92)";
+    ctx.font="22px ui-monospace, monospace";
+    ctx.fillText("GAME OVER 😭", 26, 66);
+    ctx.font="14px ui-monospace, monospace";
+    ctx.fillStyle="rgba(214,226,240,.75)";
+    ctx.fillText("It’s ok. Zen still gets cake. Press Restart.", 26, 92);
+  }
+}
+
+function step(){
+  if(!running){ draw(); return; }
+  if(paused){ draw(); requestAnimationFrame(step); return; }
+  t++;
+
+  // gravity/jump
+  player.vy += 0.7;
+  player.y += player.vy;
+  if(player.y + player.h >= groundY){
+    player.y = groundY - player.h;
+    player.vy = 0;
+    player.onGround = true;
+  } else {
+    player.onGround = false;
+  }
+
+  // spawning
+  spawn++;
+  if(spawn % Math.floor(58 - Math.min(22, score/40)) === 0) spawnObstacle();
+  if(spawn % 120 === 0 && Math.random() < 0.85) spawnPickup();
+
+  // move obstacles
+  for(let i=obstacles.length-1;i>=0;i--){
+    const o = obstacles[i];
+    o.x -= o.speed;
+    if(o.x + o.w < -10) obstacles.splice(i,1);
+  }
+
+  // move pickups
+  for(let i=pickups.length-1;i>=0;i--){
+    const p = pickups[i];
+    p.x -= p.speed;
+    if(p.x + p.w < -10) pickups.splice(i,1);
+  }
+
+  // collisions
+  for(let i=obstacles.length-1;i>=0;i--){
+    const o = obstacles[i];
+    if(rects(player,o)){
+      obstacles.splice(i,1);
+      lives--;
+      updateHUD();
+      toast($('gameToast'), `Ouch! You touched ${o.kind}. Lives left: ${lives}`);
+      if(lives <= 0){
+        over = true;
+        running=false;
+        draw();
+        return;
+      }
+    }
+  }
+
+  for(let i=pickups.length-1;i>=0;i--){
+    const p = pickups[i];
+    if(rects(player,p)){
+      pickups.splice(i,1);
+      if(p.kind==="HEART") lives = Math.min(5, lives+1);
+      score += p.kind==="GIFT" ? 25 : (p.kind==="COFFEE" ? 15 : 10);
+      updateHUD();
+    }
+  }
+
+  // score increases over time
+  score++;
+  updateHUD();
+
+  // win condition
+  if(score >= 600){
+    running=false;
+    hide($('gameSection'));
+    show($('finalSection'));
+    return;
+  }
+
+  draw();
+  requestAnimationFrame(step);
+}
+
+function jump(){
+  if(!running || paused) return;
+  if(player.onGround){
+    player.vy = -12.2;
+  }
+}
+
+$('startGameBtn').addEventListener('click', () => {
+  if(over) resetGame();
+  running=true; paused=false; over=false;
+  requestAnimationFrame(step);
+});
+
+$('pauseGameBtn').addEventListener('click', () => {
+  if(!running) return;
+  paused = !paused;
+});
+
+$('restartGameBtn').addEventListener('click', () => resetGame());
+
+document.addEventListener('keydown', (e) => {
+  if(e.code === 'Space'){ e.preventDefault(); jump(); }
+  if(e.key.toLowerCase() === 'r'){ resetGame(); }
+  if(e.key.toLowerCase() === 'p'){ paused = !paused; }
+});
+
+/* ---------------- Final screen: compliments & share ---------------- */
+const compliments = [
+  "Zen’s code is so clean, even the bugs filed a resignation letter.",
+  "You’re 15 now. That’s basically senior developer level (minus the back pain).",
+  "Your IQ is so high, even the compiler says: ‘bro relax’ 😭",
+  "You don’t have bugs. You have ‘unexpected features’ with confidence.",
+  "Zen’s brain runs at 360Hz. Mine runs at 60Hz on low battery.",
+  "If kindness was a programming language, Zen would be the standard library ❤️",
+  "Your aura is so strong, even Deadlines postpone themselves.",
+  "Zen is proof that ‘Ctrl+Z’ can’t undo being awesome."
+];
+
+$('complimentBtn').addEventListener('click', () => {
+  const msg = compliments[Math.floor(Math.random()*compliments.length)];
+  const box = $('complimentBox');
+  box.textContent = "✨ " + msg;
+  box.classList.remove('hidden');
+});
+
+$('shareBtn').addEventListener('click', async () => {
+  const text = "Happy Birthday Zen (15)! 🎂💻 — birthday.exe says you’re the GOAT.";
+  try{
+    if(navigator.share){
+      await navigator.share({ title:"birthday.exe — Zen", text, url: location.href });
+    } else {
+      await navigator.clipboard.writeText(text + " " + location.href);
+      $('complimentBox').textContent = "Copied share text ✅ Paste it anywhere!";
+      $('complimentBox').classList.remove('hidden');
+    }
+  }catch(e){
+    $('complimentBox').textContent = "Share canceled 😄 (still happy birthday tho)";
+    $('complimentBox').classList.remove('hidden');
+  }
+});
+
+$('replayBtn').addEventListener('click', () => {
+  hide($('finalSection'));
+  show($('landing'));
+  resetGame();
+});
+
+/* ---------------- Init ---------------- */
+resetGame();
+</script>
+</body>
+</html>
